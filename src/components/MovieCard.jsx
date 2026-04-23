@@ -3,6 +3,8 @@ function MovieCard({ movie, onEdit, onDelete }) {
     const classes = {
       kdrama: 'kdrama',
       kmovie: 'kmovie',
+      cdrama: 'cdrama',
+      cmovie: 'cmovie',
       hollywood: 'hollywood',
       anime: 'anime',
       other: ''
@@ -14,6 +16,8 @@ function MovieCard({ movie, onEdit, onDelete }) {
     const labels = {
       kdrama: 'K-Drama',
       kmovie: 'K-Movie',
+      cdrama: 'C-Drama',
+      cmovie: 'C-Movie',
       hollywood: 'Hollywood',
       anime: 'Anime',
       other: 'Other'

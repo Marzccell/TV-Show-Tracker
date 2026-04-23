@@ -435,6 +435,8 @@ body {
 
 .movie-card-category.kdrama { background: var(--gradient-secondary); }
 .movie-card-category.kmovie { background: var(--gradient-primary); }
+.movie-card-category.cdrama { background: linear-gradient(135deg, #e53935 0%, #c62828 100%); }
+.movie-card-category.cmovie { background: linear-gradient(135deg, #ff6f00 0%, #e65100 100%); }
 .movie-card-category.hollywood { background: var(--gradient-accent); }
 .movie-card-category.anime { background: var(--gradient-gold); }
 

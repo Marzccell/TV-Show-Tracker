@@ -11,6 +11,8 @@ export const CATEGORIES = [
   { id: 'all', label: 'All', icon: '🎬' },
   { id: 'kdrama', label: 'K-Drama', icon: '🇰🇷' },
   { id: 'kmovie', label: 'K-Movie', icon: '🎭' },
+  { id: 'cdrama', label: 'C-Drama', icon: '🇨🇳' },
+  { id: 'cmovie', label: 'C-Movie', icon: '🏮' },
   { id: 'hollywood', label: 'Hollywood', icon: '🌟' },
   { id: 'anime', label: 'Anime', icon: '🍥' },
   { id: 'other', label: 'Other', icon: '🎥' },
