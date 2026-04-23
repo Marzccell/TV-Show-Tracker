@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar'
 import MovieGrid from './components/MovieGrid'
 import MovieModal from './components/MovieModal'
 import StatsBar from './components/StatsBar'
+import { supabase } from './lib/supabase'
 
 // Categories and Genres configuration
 export const CATEGORIES = [
@@ -21,8 +22,8 @@ export const GENRES = [
   'Mystery', 'Adventure', 'Historical'
 ]
 
-// Local Storage key
-const STORAGE_KEY = 'kdrama-tracker-movies'
+// Supabase table name
+const TABLE = 'shows'
 
 function App() {
   // State
@@ -34,41 +35,80 @@ function App() {
   const [editingMovie, setEditingMovie] = useState(null)
   const [sortBy, setSortBy] = useState('dateAdded')
 
-  // Load movies from localStorage on mount
+  // Load movies from Supabase on mount
   useEffect(() => {
-    const savedMovies = localStorage.getItem(STORAGE_KEY)
-    if (savedMovies) {
-      setMovies(JSON.parse(savedMovies))
+    const loadMovies = async () => {
+      const { data, error } = await supabase.from(TABLE).select('*')
+      if (error) {
+        console.error('Failed to load shows:', error)
+        return
+      }
+      setMovies(data.map(show => ({
+        ...show,
+        genres: typeof show.genres === 'string' ? JSON.parse(show.genres) : (show.genres || [])
+      })))
     }
+    loadMovies()
   }, [])
 
-  // Save movies to localStorage whenever they change
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(movies))
-  }, [movies])
-
   // Add a new movie
-  const addMovie = (movie) => {
-    const newMovie = {
-      ...movie,
-      id: Date.now().toString(),
+  const addMovie = async (movie) => {
+    const { id, ...movieData } = movie
+    const row = {
+      title: movieData.title,
+      year: movieData.year || null,
+      category: movieData.category,
+      genres: JSON.stringify(movieData.genres || []),
+      rating: movieData.rating,
+      posterUrl: movieData.posterUrl || '',
+      episodes: movieData.episodes || null,
+      notes: movieData.notes || '',
       dateAdded: new Date().toISOString(),
     }
+    const { data, error } = await supabase.from(TABLE).insert(row).select().single()
+    if (error) {
+      console.error('Failed to add show:', error)
+      alert('Failed to add show: ' + error.message)
+      return
+    }
+    const newMovie = { ...data, genres: movieData.genres || [] }
     setMovies([newMovie, ...movies])
     setIsModalOpen(false)
   }
 
   // Update an existing movie
-  const updateMovie = (updatedMovie) => {
+  const updateMovie = async (updatedMovie) => {
+    const row = {
+      title: updatedMovie.title,
+      year: updatedMovie.year || null,
+      category: updatedMovie.category,
+      genres: JSON.stringify(updatedMovie.genres || []),
+      rating: updatedMovie.rating,
+      posterUrl: updatedMovie.posterUrl || '',
+      episodes: updatedMovie.episodes || null,
+      notes: updatedMovie.notes || '',
+    }
+    const { error } = await supabase.from(TABLE).update(row).eq('id', updatedMovie.id)
+    if (error) {
+      console.error('Failed to update show:', error)
+      alert('Failed to update show: ' + error.message)
+      return
+    }
     setMovies(movies.map(m => 
-      m.id === updatedMovie.id ? updatedMovie : m
+      m.id === updatedMovie.id ? { ...updatedMovie } : m
     ))
     setIsModalOpen(false)
     setEditingMovie(null)
   }
 
   // Delete a movie
-  const deleteMovie = (id) => {
+  const deleteMovie = async (id) => {
+    const { error } = await supabase.from(TABLE).delete().eq('id', id)
+    if (error) {
+      console.error('Failed to delete show:', error)
+      alert('Failed to delete show: ' + error.message)
+      return
+    }
     setMovies(movies.filter(m => m.id !== id))
   }
 
